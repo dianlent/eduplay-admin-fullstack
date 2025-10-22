@@ -39,28 +39,29 @@ const staticData = {
   navMain: [
     {
       title: "Dashboard",
-      url: "#",
+      url: "/dashboard",
       icon: IconDashboard,
     },
     {
-      title: "Lifecycle",
+      title: "User Management",
+      url: "/dashboard/users",
+      icon: IconUsers,
+      adminOnly: true,
+    },
+    {
+      title: "Education",
       url: "#",
       icon: IconListDetails,
     },
     {
-      title: "Analytics",
+      title: "Games",
       url: "#",
       icon: IconChartBar,
     },
     {
-      title: "Projects",
+      title: "Classes",
       url: "#",
       icon: IconFolder,
-    },
-    {
-      title: "Team",
-      url: "#",
-      icon: IconUsers,
     },
   ],
   navClouds: [
@@ -149,16 +150,39 @@ const staticData = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { data: session } = useSession()
-  
+  const [userRole, setUserRole] = React.useState<string>("student")
+
+  React.useEffect(() => {
+    // For demo purposes, we'll check if the user is admin by email
+    // In a real app, this should come from the user's role in the database
+    if (session?.user?.email === "admin@example.com") {
+      setUserRole("admin")
+    } else if (session?.user?.email?.includes("teacher")) {
+      setUserRole("teacher")
+    } else {
+      setUserRole("student")
+    }
+  }, [session])
+
   const userData = session?.user ? {
     name: session.user.name || "User",
     email: session.user.email,
     avatar: session.user.image || "/codeguide-logo.png",
+    role: userRole,
   } : {
     name: "Guest",
-    email: "guest@example.com", 
+    email: "guest@example.com",
     avatar: "/codeguide-logo.png",
+    role: "student",
   }
+
+  // Filter navigation items based on user role
+  const filteredNavMain = staticData.navMain.filter(item => {
+    if (item.adminOnly && userRole !== "admin") {
+      return false
+    }
+    return true
+  })
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
@@ -170,15 +194,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
               <Link href="/">
-                <Image src="/codeguide-logo.png" alt="CodeGuide" width={32} height={32} className="rounded-lg" />
-                <span className="text-base font-semibold font-parkinsans">CodeGuide</span>
+                <Image src="/codeguide-logo.png" alt="EduPlay" width={32} height={32} className="rounded-lg" />
+                <span className="text-base font-semibold font-parkinsans">EduPlay</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={staticData.navMain} />
+        <NavMain items={filteredNavMain} userRole={userRole} />
         <NavDocuments items={staticData.documents} />
         <NavSecondary items={staticData.navSecondary} className="mt-auto" />
       </SidebarContent>
