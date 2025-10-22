@@ -1,14 +1,31 @@
 flowchart TD
-  Start[Landing Page]
-  SignUpPage[Sign Up Page]
-  SignInPage[Sign In Page]
-  AuthAPI[Authentication API Endpoint]
-  DashboardPage[Dashboard Page]
-  Start -->|Select Sign Up| SignUpPage
-  Start -->|Select Sign In| SignInPage
-  SignUpPage -->|Submit Credentials| AuthAPI
-  SignInPage -->|Submit Credentials| AuthAPI
-  AuthAPI -->|Success| DashboardPage
-  AuthAPI -->|Error| SignUpPage
-  AuthAPI -->|Error| SignInPage
-  DashboardPage -->|Click Logout| Start
+    Start[Start]
+    SignIn[Sign In Sign Up]
+    AuthProcess[Authentication Process]
+    RoleCheck{Check User Role}
+    AdminPanel[Admin Dashboard]
+    TeacherPortal[Teacher Portal]
+    StudentHub[Student Hub]
+    UserMgmt[User Management]
+    CourseEditor[Course Editor]
+    GameBuilder[Game Builder]
+    ContentViewer[Learning Modules]
+    GamePlay[Educational Games]
+    Logout[Logout]
+
+    Start --> SignIn
+    SignIn --> AuthProcess
+    AuthProcess --> RoleCheck
+    RoleCheck -->|Admin| AdminPanel
+    RoleCheck -->|Teacher| TeacherPortal
+    RoleCheck -->|Student| StudentHub
+    AdminPanel --> UserMgmt
+    TeacherPortal --> CourseEditor
+    TeacherPortal --> GameBuilder
+    StudentHub --> ContentViewer
+    StudentHub --> GamePlay
+    UserMgmt --> Logout
+    CourseEditor --> Logout
+    GameBuilder --> Logout
+    ContentViewer --> Logout
+    GamePlay --> Logout
